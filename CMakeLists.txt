@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 3.20)
+project(SKVision VERSION 0.1.0 LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
+endif()
+
+option(SKV_BUILD_RUNTIME "Build the runtime service (REST, cameras, PLC)" ON)
+option(SKV_BUILD_TESTS   "Build unit and accuracy tests" ON)
+option(SKV_WITH_OPCUA    "Build the OPC UA server (open62541, MPL-2.0)" ON)
+option(SKV_WITH_PYLON    "Build the Basler pylon camera backend (needs the pylon SDK)" OFF)
+
+if(MSVC)
+  add_compile_options(/W3 /permissive- /utf-8 /bigobj)
+  add_compile_definitions(_CRT_SECURE_NO_WARNINGS NOMINMAX WIN32_LEAN_AND_MEAN)
+else()
+  add_compile_options(-Wall -Wextra -Wno-unused-parameter)
+endif()
+
+include(cmake/Dependencies.cmake)
+
+add_subdirectory(core)
+if(SKV_BUILD_RUNTIME)
+  add_subdirectory(runtime)
+  add_subdirectory(apps)
+endif()
+if(SKV_BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(tests)
+endif()

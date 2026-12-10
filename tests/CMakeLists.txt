@@ -1,0 +1,12 @@
+add_executable(skv_test_core test_core.cpp)
+target_link_libraries(skv_test_core PRIVATE skv::core GTest::gtest_main)
+add_test(NAME core COMMAND skv_test_core)
+
+if(SKV_BUILD_RUNTIME)
+  add_executable(skv_test_runtime test_runtime.cpp)
+  target_link_libraries(skv_test_runtime PRIVATE skv::runtime GTest::gtest_main)
+  if(SKV_WITH_OPCUA)
+    target_link_libraries(skv_test_runtime PRIVATE open62541::open62541)
+  endif()
+  add_test(NAME runtime COMMAND skv_test_runtime)
+endif()
