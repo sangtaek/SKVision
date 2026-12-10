@@ -15,7 +15,6 @@ namespace {
 // Pixel centres sit on integer coordinates. pyrDown averages 2x2 blocks, so a
 // level-l coordinate maps to level 0 as v0 = vl * 2^l + (2^l - 1) / 2.
 inline double toLevel(double v0, int l) { double s = double(1 << l); return (v0 - (s - 1) / 2) / s; }
-inline double fromLevel(double vl, int l) { double s = double(1 << l); return vl * s + (s - 1) / 2; }
 
 std::vector<ImageF> buildPyramid(const ImageF& img, int n) {
   std::vector<ImageF> p{img};

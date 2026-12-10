@@ -19,7 +19,7 @@ if(MSVC)
   add_compile_options(/W3 /permissive- /utf-8 /bigobj)
   add_compile_definitions(_CRT_SECURE_NO_WARNINGS NOMINMAX WIN32_LEAN_AND_MEAN)
 else()
-  add_compile_options(-Wall -Wextra -Wno-unused-parameter)
+  add_compile_options(-Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers)
 endif()
 
 include(cmake/Dependencies.cmake)

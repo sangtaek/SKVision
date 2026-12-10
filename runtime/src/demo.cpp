@@ -71,7 +71,7 @@ json makeDemoJob() {
                      {"mode", "pair"},
                      {"polarity", "darkToLight"},
                      {"expectedWidth", 60}}}},
-                  {{"type", "set"}, {"var", "armWidths"}, {"expr", "append(armWidths, armw.width)"}},
+                  {{"type", "set"}, {"var", "armWidths"}, {"expr", "append(armWidths, if(armw.found, armw.width, 0))"}},
               })}},
             {{"id", "scratch"},
              {"tool", "Blob"},

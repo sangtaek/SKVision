@@ -1,1 +1,103 @@
-<!doctype html><title>SKVision</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKVision Designer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%233b8eea%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">SK<b>Vision</b></div>
+  <input id="jobName" class="jobname" title="Job name" spellcheck="false">
+  <div class="group">
+    <button id="btnTrigger" class="primary" title="Acquire an image and run the job (F5)">▶ Trigger</button>
+    <button id="btnRun" title="Run the job again on the current image (F6)">↻ Run on image</button>
+    <label class="filebtn" title="Run the job on an image file">⤒ Image<input id="fileImage" type="file" accept="image/*" hidden></label>
+  </div>
+  <div class="group">
+    <select id="jobFiles" title="Job files in the jobs folder"></select>
+    <button id="btnLoad">Load</button>
+    <button id="btnSave" title="Save the job to the jobs folder">Save</button>
+  </div>
+  <div class="spacer"></div>
+  <label class="toggle" title="When offline, PLC triggers are ignored"><input id="online" type="checkbox" checked> Online</label>
+  <div id="verdict" class="verdict idle">—</div>
+  <div id="timing" class="timing"></div>
+</header>
+
+<main>
+  <aside id="left">
+    <h3>Toolbox</h3>
+    <div id="toolbox"></div>
+    <h3>Flow</h3>
+    <div id="flowbox"></div>
+    <p class="hint">Click to add after the selected step. Steps inside an <i>if</i> or loop are added to the selected block.</p>
+  </aside>
+
+  <section id="center">
+    <div id="viewer">
+      <canvas id="canvas"></canvas>
+      <div id="viewerInfo"></div>
+      <div id="viewerTools">
+        <button id="btnFit" title="Fit image">Fit</button>
+        <label><input id="showAll" type="checkbox" checked> All graphics</label>
+      </div>
+      <div id="trainBanner" hidden>Drag a rectangle around the part to train the shape model. <button id="trainCancel">Cancel</button></div>
+    </div>
+    <div id="bottom">
+      <nav class="tabs" data-for="bottom">
+        <button data-tab="tabResults" class="active">Results</button>
+        <button data-tab="tabOutputs">Outputs</button>
+        <button data-tab="tabVars">Variables</button>
+        <button data-tab="tabPlc">PLC</button>
+        <button data-tab="tabCamera">Camera</button>
+        <button data-tab="tabHistory">History</button>
+      </nav>
+      <div id="tabResults" class="tab active"><div id="results"></div></div>
+      <div id="tabOutputs" class="tab">
+        <p class="hint">Outputs are written to the PLC result registers in this order (Modbus 110+, OPC UA Results.Values).</p>
+        <table id="outputsTable" class="grid"></table>
+        <button id="addOutput">+ Output</button>
+      </div>
+      <div id="tabVars" class="tab">
+        <p class="hint">Job variables (JSON). Use them in expressions, e.g. <code>abs(slot.width - nominalSlot) &lt;= tolSlot</code>.</p>
+        <textarea id="varsEditor" spellcheck="false"></textarea>
+        <div><button id="applyVars">Apply</button> <span id="varsMsg" class="msg"></span></div>
+      </div>
+      <div id="tabPlc" class="tab">
+        <div class="plcgrid">
+          <div><h4>Status (vision → PLC)</h4><div id="plcStatus" class="bits"></div></div>
+          <div><h4>Control (PLC → vision)</h4>
+            <div class="row"><label>Job <input id="plcJob" type="number" value="0" style="width:5em"></label>
+              <label>Part id <input id="plcPart" value="" style="width:9em"></label></div>
+            <div class="row"><button id="plcTrig">Pulse Trigger</button> <button id="plcAck">Pulse ResultAck</button> <button id="plcClr">Clear error</button></div>
+            <p class="hint">These buttons act like a PLC, for commissioning. Real PLCs connect over Modbus TCP (port 502) or OPC UA (port 4840).</p>
+          </div>
+          <div><h4>Result registers</h4><table id="plcResults" class="grid"></table></div>
+        </div>
+      </div>
+      <div id="tabCamera" class="tab">
+        <div class="form" id="cameraForm"></div>
+        <button id="applyCamera">Apply camera settings</button> <span id="camMsg" class="msg"></span>
+      </div>
+      <div id="tabHistory" class="tab"><table id="history" class="grid"></table></div>
+    </div>
+  </section>
+
+  <aside id="right">
+    <h3>Job <span class="hint">(select a step to edit it)</span></h3>
+    <div id="tree"></div>
+    <div class="treebtns">
+      <button id="stepUp" title="Move up">↑</button><button id="stepDown" title="Move down">↓</button>
+      <button id="stepToggle" title="Enable/disable">⏻</button><button id="stepDelete" title="Delete">✕</button>
+    </div>
+    <h3 id="propsTitle">Properties</h3>
+    <div id="props" class="form"></div>
+    <div id="problems" class="problems"></div>
+  </aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

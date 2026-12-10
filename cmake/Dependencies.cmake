@@ -43,6 +43,11 @@ if(SKV_BUILD_RUNTIME)
     set(UA_ENABLE_ENCRYPTION OFF CACHE STRING "" FORCE)
     set(UA_LOGLEVEL 400 CACHE STRING "" FORCE)
     set(UA_FORCE_WERROR OFF CACHE BOOL "" FORCE)
+    # open62541 turns on LTO when this is undefined; LTO archives break linking with
+    # mixed toolchains (e.g. clang + GNU ld), so keep it off.
+    if(NOT DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION)
+      set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
+    endif()
     FetchContent_Declare(open62541
       GIT_REPOSITORY https://github.com/open62541/open62541.git
       GIT_TAG v1.4.14
